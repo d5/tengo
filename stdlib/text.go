@@ -742,7 +742,7 @@ func textRepeat(args ...tengo.Object) (ret tengo.Object, err error) {
 		return nil, fmt.Errorf("count must not be negative")
 	}
 
-	if len(s1)*i2 > tengo.MaxStringLen {
+	if len(s1) > 0 && i2 > tengo.MaxStringLen/len(s1) {
 		return nil, tengo.ErrStringLimit
 	}
 
