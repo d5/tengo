@@ -879,6 +879,10 @@ func textFormatFloat(args ...tengo.Object) (ret tengo.Object, err error) {
 		return
 	}
 
+	if s2 == "" {
+		return nil, fmt.Errorf("format must not be empty")
+	}
+
 	if i4 != 32 && i4 != 64 {
 		err = fmt.Errorf("bits must be 32 or 64")
 		return
