@@ -336,6 +336,21 @@ func FromInterface(v interface{}) (Object, error) {
 		return &Map{Value: kv}, nil
 	case []Object:
 		return &Array{Value: v}, nil
+	case []string:
+		arr := make([]Object, len(v))
+		for i, e := range v {
+			if len(e) > MaxStringLen {
+				return nil, ErrStringLimit
+			}
+			arr[i] = &String{Value: e}
+		}
+		return &Array{Value: arr}, nil
+	case []int:
+		arr := make([]Object, len(v))
+		for i, e := range v {
+			arr[i] = &Int{Value: int64(e)}
+		}
+		return &Array{Value: arr}, nil
 	case []interface{}:
 		arr := make([]Object, len(v))
 		for i, e := range v {
