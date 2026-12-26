@@ -315,6 +315,12 @@ func TestFromInterface(t *testing.T) {
 			&tengo.String{Value: "x"}, tengo.TrueValue, tengo.UndefinedValue,
 		}},
 	}})
+	testFromInterface(t, []string{"a", "b"}, &tengo.Array{Value: []tengo.Object{
+		&tengo.String{Value: "a"}, &tengo.String{Value: "b"},
+	}})
+	testFromInterface(t, []int{1, -2}, &tengo.Array{Value: []tengo.Object{
+		&tengo.Int{Value: 1}, &tengo.Int{Value: -2},
+	}})
 	testFromInterface(t, []interface{}{}, &tengo.Array{Value: []tengo.Object{}})
 
 	res, err := tengo.FromInterface(obj)
@@ -346,4 +352,10 @@ func TestFromInterface(t *testing.T) {
 	}
 	_, err = tengo.FromInterface(float32(1))
 	require.Equal(t, "cannot convert to object: float32", err.Error())
+
+	oldLimit := tengo.MaxStringLen
+	defer func() { tengo.MaxStringLen = oldLimit }()
+	tengo.MaxStringLen = 1
+	_, err = tengo.FromInterface([]string{"a", "bc"})
+	require.Equal(t, tengo.ErrStringLimit, err)
 }
