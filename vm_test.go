@@ -3648,6 +3648,20 @@ func TestVMStackOverflow(t *testing.T) {
 	require.True(t, errors.Is(spread(tengo.StackSize), tengo.ErrStackOverflow))
 }
 
+func TestVMVariadicZeroArgsStackOverflow(t *testing.T) {
+	// A variadic call with zero variadic arguments still pushes the rolled-up
+	// array, so it must report ErrStackOverflow on a full stack.
+	expectErrorIs(t, `f := func(...x) { return len(x) }; a := [0`+
+		strings.Repeat(",0", tengo.StackSize-1)+`, f()]`,
+		nil, tengo.ErrStackOverflow)
+	expectErrorIs(t, `f := func(a, ...x) { return len(x) }; one := [1]; a := [0`+
+		strings.Repeat(",0", tengo.StackSize-2)+`, f(one...)]`,
+		nil, tengo.ErrStackOverflow)
+	expectRun(t, `f := func(...x) { return len(x) }; a := [0`+
+		strings.Repeat(",0", tengo.StackSize-20)+`, f()]; out = a[len(a)-1]`,
+		nil, 0)
+}
+
 func TestString(t *testing.T) {
 	expectRun(t, `out = "Hello World!"`, nil, "Hello World!")
 	expectRun(t, `out = "Hello" + " " + "World!"`, nil, "Hello World!")
