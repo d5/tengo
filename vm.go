@@ -615,8 +615,12 @@ func (v *VM) run() {
 					varArgs := numArgs - realArgs
 					if varArgs >= 0 {
 						numArgs = realArgs + 1
-						args := make([]Object, varArgs)
 						spStart := v.sp - varArgs
+						if spStart >= StackSize {
+							v.err = ErrStackOverflow
+							return
+						}
+						args := make([]Object, varArgs)
 						for i := spStart; i < v.sp; i++ {
 							args[i-spStart] = v.stack[i]
 						}
